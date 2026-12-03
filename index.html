@@ -3182,7 +3182,7 @@ const capsuleClip = document.createElement('video');
 
   // Stations defaults (verified working). User can override via SETTINGS panel.
   const DEFAULT_STATIONS = [
-    { name: "the BoAtpod", url: "https://theboatpod.out.airtime.pro/theboatpod_a" },
+    { name: "ThE BoAt Pod", url: "https://theboatpod.out.airtime.pro/theboatpod_a" },
     { name: "Dublab", url: "https://dublab.out.airtime.pro/dublab_a" },
     { name: "Operator Radio", url: "https://origin.streamnerd.nl/operator/operator/icecast.audio" },
     { name: "Dr. Dick's Dub", url: "https://streamer.radio.co/s0635c8b0d/listen" },
@@ -3251,7 +3251,7 @@ const capsuleClip = document.createElement('video');
 
     // Emisoras que deben quedar SIEMPRE de primeras (se crean o se mueven arriba).
     const STATION_PREPEND = [
-      { name: "the BoAtpod", url: "https://theboatpod.out.airtime.pro/theboatpod_a" }
+      { name: "ThE BoAt Pod", url: "https://theboatpod.out.airtime.pro/theboatpod_a" }
     ];
     STATION_PREPEND.forEach(add => {
       const idx = stations.findIndex(s => s && s.url === add.url);
@@ -3259,6 +3259,10 @@ const capsuleClip = document.createElement('video');
       else if (idx > 0) {
         stations.splice(idx, 1);
         stations.unshift({ name: add.name, url: add.url });
+        changed = true;
+      } else if (stations[idx].name !== add.name) {
+        // Ya está de primera pero con el nombre viejo: solo corrige el nombre.
+        stations[idx] = { name: add.name, url: add.url };
         changed = true;
       }
     });
