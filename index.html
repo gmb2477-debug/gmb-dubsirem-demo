@@ -3185,7 +3185,6 @@ const capsuleClip = document.createElement('video');
     { name: "ThE BoAt Pod", url: "https://theboatpod.out.airtime.pro/theboatpod_a" },
     { name: "Dublab", url: "https://dublab.out.airtime.pro/dublab_a" },
     { name: "Operator Radio", url: "https://origin.streamnerd.nl/operator/operator/icecast.audio" },
-    { name: "Room 303 Radio - Tokio", url: "https://www.mixcloud.com/live/room303radio/" },
     { name: "Dr. Dick's Dub", url: "https://streamer.radio.co/s0635c8b0d/listen" },
     { name: "Radio Nova Reggae", url: "https://novazz.ice.infomaniak.ch/novazz-128.mp3" },
     { name: "Sub FM", url: "https://subfm.radioca.st/SubFMMount?type=http" },
@@ -3231,8 +3230,6 @@ const capsuleClip = document.createElement('video');
   };
   // Emisoras a anexar si no existen ya (por URL). Conserva el orden del usuario.
   const STATION_ADDITIONS = [
-    // Room 303 Radio: radio comunitaria de Tokio; emite por Mixcloud Live (widget embebido).
-    { name: "Room 303 Radio - Tokio", url: "https://www.mixcloud.com/live/room303radio/" },
     // La que sonaba "en lugar de" The Lot Radio, ahora con su nombre real.
     { name: "RTFM Lounge", url: "https://streaming.brol.tech/rtfmlounge" },
     // Añade Operator Radio a las listas guardadas que ya existen.
@@ -3406,42 +3403,8 @@ const capsuleClip = document.createElement('video');
     if (coinWrap) coinWrap.style.transform = '';  // la moneda vuelve a subir
   }
 
-  // === EMBED PLAYER (emisoras sin stream directo, p.ej. Mixcloud Live) ===
-  let radioEmbedEl = null;
-  function ensureEmbedEl() {
-    if (radioEmbedEl) return radioEmbedEl;
-    radioEmbedEl = document.createElement('div');
-    radioEmbedEl.id = 'radio-embed';
-    radioEmbedEl.style.cssText = 'position:fixed;right:14px;bottom:14px;width:320px;max-width:88vw;height:120px;' +
-      'z-index:99998;border-radius:14px;overflow:hidden;display:none;background:#0b0b0b;' +
-      'box-shadow:0 10px 30px rgba(0,0,0,.55);border:1px solid rgba(255,255,255,.14)';
-    document.body.appendChild(radioEmbedEl);
-    return radioEmbedEl;
-  }
-  function embedSrcFor(url) {
-    const m = String(url || '').match(/mixcloud\.com\/live\/([A-Za-z0-9_.-]+)/i);
-    if (m) return 'https://www.mixcloud.com/widget/iframe/?hide_cover=1&light=1&feed=' +
-      encodeURIComponent('/live/' + m[1] + '/');
-    return null;
-  }
-  function showEmbed(url) {
-    const src = embedSrcFor(url);
-    if (!src) return false;
-    const el = ensureEmbedEl();
-    el.innerHTML = '<iframe src="' + src + '" width="100%" height="100%" frameborder="0" ' +
-      'allow="autoplay; encrypted-media; clipboard-write" style="display:block;border:0"></iframe>';
-    el.style.display = 'block';
-    return true;
-  }
-  function hideEmbed() {
-    if (!radioEmbedEl) return;
-    radioEmbedEl.style.display = 'none';
-    radioEmbedEl.innerHTML = '';
-  }
-
   function stopRadio() {
     listenerCounter.stop();
-    hideEmbed();
     teardownHls();
     radioAudio.pause();
     radioAudio.src = "";
@@ -3468,15 +3431,6 @@ const capsuleClip = document.createElement('video');
     try { radioAudio.pause(); } catch(e) {}
     radioAudio.removeAttribute('src');
     try { radioAudio.load(); } catch(e) {}
-
-    // Emisoras sin stream directo (Mixcloud Live): se oyen con su widget embebido.
-    if (showEmbed(st.url)) {
-      if (radioLoadTimer) clearTimeout(radioLoadTimer);
-      radioDisplay.textContent = ">>> " + st.name + " <<<";
-      radioDisplay.classList.remove("stopped");
-      radioVisualsOn();
-      return;
-    }
 
     // Timeout for slow streams (12 seconds)
     if (radioLoadTimer) clearTimeout(radioLoadTimer);
