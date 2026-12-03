@@ -3185,6 +3185,7 @@ const capsuleClip = document.createElement('video');
     { name: "ThE BoAt Pod", url: "https://theboatpod.out.airtime.pro/theboatpod_a" },
     { name: "Dublab", url: "https://dublab.out.airtime.pro/dublab_a" },
     { name: "Operator Radio", url: "https://origin.streamnerd.nl/operator/operator/icecast.audio" },
+    { name: "Worldwide FM", url: "https://worldwide-fm.radiocult.fm/stream" },
     { name: "Dr. Dick's Dub", url: "https://streamer.radio.co/s0635c8b0d/listen" },
     { name: "Radio Nova Reggae", url: "https://novazz.ice.infomaniak.ch/novazz-128.mp3" },
     { name: "Sub FM", url: "https://subfm.radioca.st/SubFMMount?type=http" },
@@ -3230,6 +3231,8 @@ const capsuleClip = document.createElement('video');
   };
   // Emisoras a anexar si no existen ya (por URL). Conserva el orden del usuario.
   const STATION_ADDITIONS = [
+    // Worldwide FM (Londres) — Icecast MP3 320 kbps.
+    { name: "Worldwide FM", url: "https://worldwide-fm.radiocult.fm/stream" },
     // La que sonaba "en lugar de" The Lot Radio, ahora con su nombre real.
     { name: "RTFM Lounge", url: "https://streaming.brol.tech/rtfmlounge" },
     // Añade Operator Radio a las listas guardadas que ya existen.
