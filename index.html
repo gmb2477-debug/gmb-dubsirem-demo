@@ -3182,6 +3182,8 @@ const capsuleClip = document.createElement('video');
 
   // Stations defaults (verified working). User can override via SETTINGS panel.
   const DEFAULT_STATIONS = [
+    // the BoAtpod: radio independiente de Little Venice (Londres). Stream Icecast 64 kbps.
+    { name: "the BoAtpod", url: "https://theboatpod.out.airtime.pro/theboatpod_a" },
     { name: "Dr. Dick's Dub", url: "https://streamer.radio.co/s0635c8b0d/listen" },
     { name: "Radio Nova Reggae", url: "https://novazz.ice.infomaniak.ch/novazz-128.mp3" },
     { name: "Sub FM", url: "https://subfm.radioca.st/SubFMMount?type=http" },
@@ -3193,7 +3195,6 @@ const capsuleClip = document.createElement('video');
     { name: "Reggae.fr", url: "https://listen.radioking.com/radio/50473/stream/87415" },
     { name: "Solar Radio", url: "https://msmn2.co/proxy/mp3high11/stream" },
     { name: "Dublab", url: "https://dublab.out.airtime.pro/dublab_a" },
-    { name: "The BoAt Pod", url: "https://theboatpod.out.airtime.pro/theboatpod_a" },
     { name: "Reggae Roots Radio", url: "http://us2.internet-radio.com:8443/stream" },
     { name: "The Lot Radio", url: "https://livepeercdn.studio/hls/85c28sa2o8wppm58/index.m3u8" },
     { name: "RTFM Lounge", url: "https://streaming.brol.tech/rtfmlounge" },
@@ -3234,8 +3235,6 @@ const capsuleClip = document.createElement('video');
     { name: "RTFM Lounge", url: "https://streaming.brol.tech/rtfmlounge" },
     // Añade Operator Radio a las listas guardadas que ya existen.
     { name: "Operator Radio", url: "https://origin.streamnerd.nl/operator/operator/icecast.audio" },
-    // The BoAt Pod: radio independiente de Little Venice (Londres), Icecast 64 kbps.
-    { name: "The BoAt Pod", url: "https://theboatpod.out.airtime.pro/theboatpod_a" }
   ];
   (function migrateStations() {
     let changed = false;
@@ -3247,6 +3246,20 @@ const capsuleClip = document.createElement('video');
     STATION_ADDITIONS.forEach(add => {
       if (!stations.some(s => s && s.url === add.url)) {
         stations.push({ name: add.name, url: add.url });
+        changed = true;
+      }
+    });
+
+    // Emisoras que deben quedar SIEMPRE de primeras (se crean o se mueven arriba).
+    const STATION_PREPEND = [
+      { name: "the BoAtpod", url: "https://theboatpod.out.airtime.pro/theboatpod_a" }
+    ];
+    STATION_PREPEND.forEach(add => {
+      const idx = stations.findIndex(s => s && s.url === add.url);
+      if (idx === -1) { stations.unshift({ name: add.name, url: add.url }); changed = true; }
+      else if (idx > 0) {
+        stations.splice(idx, 1);
+        stations.unshift({ name: add.name, url: add.url });
         changed = true;
       }
     });
