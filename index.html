@@ -767,7 +767,7 @@ body.siren-firing #radio-cube-vid {
   z-index: 2;
   left: 50%;
   top: 32%;
-  width: 40%;
+  width: 48%;
   aspect-ratio: 1 / 1;
   cursor: pointer;
   /* Flotado suave que invita a presionar la moneda */
@@ -781,10 +781,9 @@ body.siren-firing #radio-cube-vid {
   width: 100%;
   height: 100%;
   object-fit: contain;
-  filter: grayscale(1) contrast(1.06);
+  filter: grayscale(1) contrast(1.06) drop-shadow(0 4px 16px rgba(0,0,0,0.35));
   pointer-events: none;
   image-rendering: auto;
-  filter: drop-shadow(0 4px 16px rgba(0,0,0,0.35));
 }
 .splash-coin:active {
   animation: none;
@@ -2199,8 +2198,8 @@ BeatDetektor.modules.vis.VU.prototype.getLevel = function(x)
     // Hide the hint
     if (splashHint) splashHint.classList.add('hidden');
 
-    // El cubo da una vuelta y entra la pantalla
-    coinImg.classList.add('cube-spin');
+    // Al presionar: acelera la animacion propia del cubo
+    try { coinImg.playbackRate = 5; } catch(e) {}
     setTimeout(function(){ try { coinImg.pause(); } catch(e) {} }, 800);
 
     // Tras girar la moneda: desvanece el naranja y entra el video animado
