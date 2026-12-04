@@ -526,39 +526,38 @@ body {
   z-index: 2;
   transition: background 0.15s ease;
 }
+/* Al disparar: interferencia estilo Cruz-Diez. Dos sistemas de lineas
+   blanco/negro que se entrelazan desplazandose en direcciones opuestas
+   (uno abre, otro cierra). Nada gira sobre su eje: la vibracion nace
+   del cruce de las lineas, como en la fisicromia. */
 .osc-bottom-row .osc-trigger .trigger-btn.active .trigger-diana {
-  background: repeating-radial-gradient(circle at 50% 50%,
-    rgba(0,0,0,0.85) 0 3.5px,
-    rgba(255,255,255,0.9) 3.5px 7px);
-  animation: dianaKinetic 0.5s linear infinite;
+  animation: none;
 }
-@keyframes dianaKinetic {
-  from { transform: scale(0.9); }
-  to   { transform: scale(1.18); }
-}
-/* haz giratorio estilo radar recorriendo la diana */
-.trigger-diana::after {
+.osc-bottom-row .osc-trigger .trigger-btn.active .trigger-diana::before,
+.osc-bottom-row .osc-trigger .trigger-btn.active .trigger-diana::after {
   content: '';
-  position: absolute;
-  inset: -8%;
+  position: absolute; inset: 0;
   border-radius: 50%;
-  background: conic-gradient(from 0deg,
-    rgba(255,255,255,0.95) 0deg,
-    rgba(255,255,255,0.45) 35deg,
-    rgba(255,60,60,0.25) 60deg,
-    transparent 95deg 360deg);
-  mix-blend-mode: screen;
-  opacity: 0;
+  background: repeating-radial-gradient(circle at 50% 50%,
+    rgba(0,0,0,0.82) 0 3px,
+    rgba(255,255,255,0.88) 3px 6.4px);
   pointer-events: none;
-  transition: opacity 0.15s ease;
+}
+.osc-bottom-row .osc-trigger .trigger-btn.active .trigger-diana::before {
+  animation: dianaEntrelazaA 0.6s linear infinite;
 }
 .osc-bottom-row .osc-trigger .trigger-btn.active .trigger-diana::after {
-  opacity: 0.9;
-  animation: dianaSweep 0.85s linear infinite;
+  animation: dianaEntrelazaB 0.6s linear infinite;
 }
-@keyframes dianaSweep {
-  from { transform: rotate(0deg); }
-  to   { transform: rotate(360deg); }
+@keyframes dianaEntrelazaA {
+  from { transform: scale(0.8); opacity: 0.45; }
+  50%  { transform: scale(1.02); opacity: 0.9; }
+  to   { transform: scale(1.2); opacity: 0.45; }
+}
+@keyframes dianaEntrelazaB {
+  from { transform: scale(1.2); opacity: 0.45; }
+  50%  { transform: scale(1.02); opacity: 0.9; }
+  to   { transform: scale(0.8); opacity: 0.45; }
 }
 .osc-bottom-row .osc-trigger .trigger-btn.active .trigger-sign {
   filter: url(#siren-melt) sepia(0.9) saturate(2.6) hue-rotate(215deg) brightness(0.85) contrast(1.08);
