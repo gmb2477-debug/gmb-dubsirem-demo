@@ -2987,6 +2987,10 @@ function makeDistortionCurve(amount) {
   // CORS anonymous required for createMediaElementSource() to produce sound
   radioAudio.crossOrigin = 'anonymous';
   radioAudio.preload = 'none';
+  // Respaldo para emisoras que NO mandan cabecera CORS (p.ej. Rinse FM): ese
+  // stream no puede pasar por Web Audio, así que suena en un <audio> aparte.
+  const radioAudioRaw = new Audio();
+  radioAudioRaw.preload = 'none';
   const radioNext = document.getElementById('radio-next');
   const radioOff = document.getElementById('radio-off');
   const radioDisplay = document.getElementById('radio-display-text');
@@ -3187,6 +3191,7 @@ const capsuleClip = document.createElement('video');
     { name: "Dublab", url: "https://dublab.out.airtime.pro/dublab_a" },
     { name: "Operator Radio", url: "https://origin.streamnerd.nl/operator/operator/icecast.audio" },
     { name: "Worldwide FM", url: "https://worldwide-fm.radiocult.fm/stream" },
+    { name: "Rinse FM", url: "https://admin.stream.rinse.fm/proxy/rinse_uk/stream", nocors: true },
     { name: "Dr. Dick's Dub", url: "https://streamer.radio.co/s0635c8b0d/listen" },
     { name: "Radio Nova Reggae", url: "https://novazz.ice.infomaniak.ch/novazz-128.mp3" },
     { name: "Sub FM", url: "https://subfm.radioca.st/SubFMMount?type=http" },
@@ -3232,6 +3237,8 @@ const capsuleClip = document.createElement('video');
   };
   // Emisoras a anexar si no existen ya (por URL). Conserva el orden del usuario.
   const STATION_ADDITIONS = [
+    // Rinse FM (Londres) — Icecast HE-AAC 128 kbps.
+    { name: "Rinse FM", url: "https://admin.stream.rinse.fm/proxy/rinse_uk/stream", nocors: true },
     // Worldwide FM (Londres) — Icecast MP3 320 kbps.
     { name: "Worldwide FM", url: "https://worldwide-fm.radiocult.fm/stream" },
     // La que sonaba "en lugar de" The Lot Radio, ahora con su nombre real.
@@ -3248,7 +3255,7 @@ const capsuleClip = document.createElement('video');
     });
     STATION_ADDITIONS.forEach(add => {
       if (!stations.some(s => s && s.url === add.url)) {
-        stations.push({ name: add.name, url: add.url });
+        stations.push(add.nocors ? { name: add.name, url: add.url, nocors: true } : { name: add.name, url: add.url });
         changed = true;
       }
     });
@@ -3282,7 +3289,9 @@ const capsuleClip = document.createElement('video');
   const radioVolKnob = document.getElementById('radio-vol-knob');
   if (radioVolKnob) {
     radioVolKnob.addEventListener('knob-change', (e) => {
-      radioAudio.volume = Math.max(0, Math.min(1, e.detail.value));
+      const v = Math.max(0, Math.min(1, e.detail.value));
+      radioAudio.volume = v;
+      radioAudioRaw.volume = v;
     });
   }
 
@@ -3409,6 +3418,7 @@ const capsuleClip = document.createElement('video');
 
   function stopRadio() {
     listenerCounter.stop();
+    try { radioAudioRaw.pause(); radioAudioRaw.removeAttribute('src'); radioAudioRaw.load(); } catch(e) {}
     teardownHls();
     radioAudio.pause();
     radioAudio.src = "";
@@ -3470,6 +3480,19 @@ const capsuleClip = document.createElement('video');
         if (next !== idx && currentStationIdx === idx) playRadio(next);
       }, 1500);
     };
+
+    // Emisoras sin cabecera CORS: Web Audio las silenciaría, así que se
+    // reproducen en un <audio> independiente (sin efectos ni BPM, pero suenan).
+    if (st.nocors) {
+      try { radioAudioRaw.pause(); } catch(e) {}
+      radioAudioRaw.volume = radioAudio.volume;
+      radioAudioRaw.src = st.url;
+      const pRaw = radioAudioRaw.play();
+      if (pRaw && pRaw.then) {
+        pRaw.then(onPlaying).catch(onPlayError);
+      }
+      return;
+    }
 
     // Emisoras solo-HLS (.m3u8), p.ej. The Lot Radio -> hls.js alimenta el <audio>.
     const isHls = /\.m3u8(\?|$)/i.test(st.url || '');
@@ -4301,9 +4324,13 @@ const capsuleClip = document.createElement('video');
 
   document.getElementById('settings-save').addEventListener('click', () => {
     // Validation: trim, drop empties, ensure at least 1 valid
+    // Emisoras que no mandan CORS (suenan en <audio> aparte) se recuerdan por URL.
+    const NOCORS_HOSTS = [/admin\.stream\.rinse\.fm/i];
+    const wasNoCors = new Set(stations.filter(x => x && x.nocors).map(x => x.url));
     const cleaned = draft
       .map(s => ({ name: (s.name || '').trim(), url: (s.url || '').trim() }))
-      .filter(s => s.name && s.url && /^https?:\/\//i.test(s.url));
+      .filter(s => s.name && s.url && /^https?:\/\//i.test(s.url))
+      .map(s => (wasNoCors.has(s.url) || NOCORS_HOSTS.some(r => r.test(s.url))) ? { ...s, nocors: true } : s);
     if (cleaned.length === 0) {
       showToast('Necesitas al menos 1 emisora válida (URL http/https)');
       return;
