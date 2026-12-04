@@ -3442,6 +3442,7 @@ const capsuleClip = document.createElement('video');
 
     // Stop current playback cleanly
     teardownHls();
+    try { radioAudioRaw.pause(); radioAudioRaw.removeAttribute('src'); radioAudioRaw.load(); } catch(e) {}
     try { radioAudio.pause(); } catch(e) {}
     radioAudio.removeAttribute('src');
     try { radioAudio.load(); } catch(e) {}
