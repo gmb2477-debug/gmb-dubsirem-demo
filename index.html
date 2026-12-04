@@ -3194,6 +3194,7 @@ const capsuleClip = document.createElement('video');
     { name: "Rinse FM", url: "https://admin.stream.rinse.fm/proxy/rinse_uk/stream", nocors: true },
     { name: "Defected Radio", url: "https://solid41.streamupsolutions.com/proxy/tbkhkrlu/stream", nocors: true },
     { name: "Kool FM", url: "https://admin.stream.rinse.fm/proxy/kool/stream", nocors: true },
+    { name: "SWU FM - Bristol", url: "https://admin.stream.rinse.fm/proxy/swu/stream", nocors: true },
     { name: "Dr. Dick's Dub", url: "https://streamer.radio.co/s0635c8b0d/listen" },
     { name: "Radio Nova Reggae", url: "https://novazz.ice.infomaniak.ch/novazz-128.mp3" },
     { name: "Sub FM", url: "https://subfm.radioca.st/SubFMMount?type=http" },
@@ -3239,6 +3240,8 @@ const capsuleClip = document.createElement('video');
   };
   // Emisoras a anexar si no existen ya (por URL). Conserva el orden del usuario.
   const STATION_ADDITIONS = [
+    // SWU FM (Bristol: dub, reggae, jungle, DnB, dubstep, grime) — HE-AAC 128 kbps, sin CORS.
+    { name: "SWU FM - Bristol", url: "https://admin.stream.rinse.fm/proxy/swu/stream", nocors: true },
     // Kool FM (Londres, desde Rinse) — HE-AAC 128 kbps, sin CORS.
     { name: "Kool FM", url: "https://admin.stream.rinse.fm/proxy/kool/stream", nocors: true },
     // Defected Radio (Defected Records, Londres) — HE-AACv2 64 kbps, sin CORS.
