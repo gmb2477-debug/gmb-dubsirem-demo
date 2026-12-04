@@ -1110,6 +1110,15 @@ body.siren-firing #radio-cube-vid {
   <!-- Radio Panel -->
 <style id="promo-fax-css">
   #radio-panel{position:relative;z-index:30;}
+  #radio-next.pulse{
+    animation: btnPulse 1.4s ease-in-out infinite;
+    border-color:#ff4b4b;
+    color:#ffd9d9;
+  }
+  @keyframes btnPulse{
+    0%,100%{ box-shadow:0 2px 4px rgba(0,0,0,.5), 0 0 0 0 rgba(255,60,60,0); background:linear-gradient(180deg,#444 0%,#222 100%); }
+    50%{ box-shadow:0 2px 4px rgba(0,0,0,.5), 0 0 18px 5px rgba(255,60,60,.65); background:linear-gradient(180deg,#8a2020 0%,#5a1414 100%); }
+  }
   #promo-fax{position:absolute;left:26%;top:-6px;width:76%;max-width:400px;aspect-ratio:9/16;z-index:60;pointer-events:none;transform:translateY(-118%);visibility:hidden;transition:transform .95s cubic-bezier(.45,0,.2,1), visibility 0s linear .95s;filter:drop-shadow(0 14px 26px rgba(0,0,0,.55));}
   #promo-fax.down{transform:translateY(2%);visibility:visible;transition:transform .95s cubic-bezier(.45,0,.2,1), visibility 0s;}
   #promo-fax video{width:100%;height:100%;object-fit:cover;display:block;border-radius:6px;background:#111;}
@@ -2153,6 +2162,7 @@ BeatDetektor.modules.vis.VU.prototype.getLevel = function(x)
     splash.style.display = 'none';
     app.classList.remove('hidden');
     if (window.__showPromoFax) { setTimeout(window.__showPromoFax, 1500); }
+    const nb = document.getElementById('radio-next'); if (nb) nb.classList.add('pulse');
     // Liberar el video de memoria una vez dentro de la app
     if (introVideo) {
       try { introVideo.pause(); introVideo.removeAttribute('src'); introVideo.load(); } catch (e) {}
@@ -3437,12 +3447,14 @@ const capsuleClip = document.createElement('video');
     bpmBadge.classList.add('hidden');
     bpmBadge.textContent = '';
     radioVisualsOff();
+    if (radioNext) radioNext.classList.add('pulse');
   }
 
   let radioLoadTimer = null;
   function playRadio(idx) {
     listenerCounter.stop();
     currentStationIdx = idx;
+    if (radioNext) radioNext.classList.remove('pulse');
     bpmResetFlag = true;
     radioVisualsOn();  // el cubo entra ya al presionar (no espera al stream)
     const st = stations[idx];
