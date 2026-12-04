@@ -1220,8 +1220,22 @@ body.siren-firing #radio-cube-vid {
               var fax = document.getElementById('promo-fax');
               var promoVid = document.getElementById('promo-vid');
               var HOLD_MS = 3000;            // tras terminar el video, la hoja queda 3 s mas
+              // === NO MOLESTAR: la promo solo sale cuando nadie toca la radio ===
+              var IDLE_MS = 20000;           // minimo de inactividad para que salga
+              var lastInteraction = Date.now();
+              function markInteraction() {
+                lastInteraction = Date.now();
+                // Si el flyer esta en pantalla y el usuario empieza a manipular, se va ya
+                if (playingPromo) hidePromo();
+              }
+              document.addEventListener('pointerdown', markInteraction, { passive: true });
+              document.addEventListener('touchstart', markInteraction, { passive: true });
+              document.addEventListener('keydown', markInteraction);
+              document.addEventListener('wheel', markInteraction, { passive: true });
               function showPromo() {
                 if (playingPromo) return;
+                // Si hubo interaccion reciente (sirena, perillas, botones), no molestar
+                if (Date.now() - lastInteraction < IDLE_MS) return;
                 playingPromo = true;
                 v.pause();
                 promoVid.currentTime = 0;
@@ -1250,6 +1264,8 @@ body.siren-firing #radio-cube-vid {
                 if (playingPromo) hidePromo();
               });
               window.__showPromoFax = showPromo;
+              window.__hidePromoFax = hidePromo;
+              window.__markRadioActivity = markInteraction;
               if (isApple) {
                 // Safari/iOS: el cubo va en bucle normal; el fax se repite cada 90 s
                 setInterval(function () {
@@ -2873,6 +2889,7 @@ function makeDistortionCurve(amount) {
   }
 
   function updateParam(name, val) {
+    if (window.__markRadioActivity) window.__markRadioActivity(); // perilla/MIDI movido: promo en espera
     params[name] = val;
     if (!audioCtx) return;
     switch(name) {
@@ -3711,6 +3728,7 @@ const capsuleClip = document.createElement('video');
   }
   function soundOn() {
     triggerActive = true;
+    if (window.__markRadioActivity) window.__markRadioActivity(); // manipulando: no molestar con la promo
     triggerBtn.classList.add('active');
     triggerLed.classList.add('on');
     document.body.classList.add('siren-firing');
