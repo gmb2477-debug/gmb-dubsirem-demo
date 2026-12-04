@@ -476,7 +476,7 @@ body {
 .osc-bottom-row .osc-trigger { flex: 0 0 auto; width: 96px; }
 .osc-bottom-row .osc-trigger .trigger-btn {
   width: 96px; height: 96px;
-  border-radius: 12px;
+  border-radius: 50%;
   border: none;
   background-color: #100c0e;
   overflow: hidden;
@@ -500,7 +500,7 @@ body {
 .osc-bottom-row .osc-trigger .trigger-btn::before {
   content: '';
   position: absolute; inset: 0;
-  border-radius: 12px;
+  border-radius: 50%;
   background:
     radial-gradient(circle at 28% 22%, rgba(255,255,255,0.45) 0%, rgba(255,255,255,0.12) 26%, transparent 52%),
     linear-gradient(155deg, transparent 58%, rgba(255,255,255,0.16) 70%, rgba(255,255,255,0.04) 78%, transparent 86%);
@@ -510,11 +510,31 @@ body {
 .osc-bottom-row .osc-trigger .trigger-btn::after {
   content: '';
   position: absolute; inset: 3px;
-  border-radius: 9px;
+  border-radius: 50%;
   border: 2px solid rgba(255,255,255,0.14);
   box-shadow: inset 0 2px 6px rgba(255,255,255,0.10), inset 0 -6px 10px rgba(0,0,0,0.45);
   pointer-events: none;
   z-index: 2;
+}
+.trigger-diana {
+  position: absolute; inset: 0;
+  border-radius: 50%;
+  background: repeating-radial-gradient(circle at 50% 50%,
+    rgba(8,4,4,0.62) 0 3.5px,
+    rgba(255,26,26,0.58) 3.5px 7px);
+  pointer-events: none;
+  z-index: 2;
+  transition: background 0.15s ease;
+}
+.osc-bottom-row .osc-trigger .trigger-btn.active .trigger-diana {
+  background: repeating-radial-gradient(circle at 50% 50%,
+    rgba(255,255,255,0.92) 0 3.5px,
+    rgba(255,26,26,0.62) 3.5px 7px);
+  animation: dianaPing 0.18s linear infinite alternate;
+}
+@keyframes dianaPing {
+  from { transform: scale(0.985); opacity: 0.92; }
+  to   { transform: scale(1.045); opacity: 1; }
 }
 .osc-bottom-row .osc-trigger .trigger-btn.active .trigger-sign {
   filter: url(#siren-melt) sepia(0.9) saturate(2.6) hue-rotate(215deg) brightness(0.85) contrast(1.08);
@@ -1281,6 +1301,7 @@ body.siren-firing #radio-cube-vid {
         <div class="trigger-label">DISPARAR</div>
         <div class="trigger-btn" id="trigger-btn">
           <img class="trigger-sign" id="trigger-sign" alt="" draggable="false">
+          <div class="trigger-diana"></div>
           <div class="trigger-led" id="trigger-led"></div>
         </div>
       </div>
