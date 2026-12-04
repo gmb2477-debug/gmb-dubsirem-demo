@@ -3780,15 +3780,19 @@ const capsuleClip = document.createElement('video');
     { name: 'Dub Profundo', freq: 120, rate: 1.5, regen: 0.6, delayTime: 0.5, mix: 0.5, cutoff: 800, resonance: 8, wave: 'sine' },
     { name: 'Laser', freq: 1200, rate: 12, regen: 0.3, delayTime: 0.1, mix: 0.4, cutoff: 4000, resonance: 12, wave: 'sawtooth' },
     { name: 'Alarma', freq: 800, rate: 8, regen: 0.2, delayTime: 0.15, mix: 0.2, cutoff: 6000, resonance: 2, wave: 'square' },
+    { name: 'Sirena 2', freq: 680, rate: 5, regen: 0.35, delayTime: 0.15, mix: 0.35, cutoff: 3000, resonance: 11, wave: 'sine' },
+    { name: 'Beep', freq: 1250, rate: 6, regen: 0.15, delayTime: 0.08, mix: 0.25, cutoff: 5000, resonance: 3, wave: 'square' },
+    { name: 'Airhorn', freq: 460, rate: 0.15, regen: 0.55, delayTime: 0.35, mix: 0.45, cutoff: 2400, resonance: 5, wave: 'sawtooth' },
+    { name: 'Terremoto', freq: 90, rate: 0.4, regen: 0.7, delayTime: 0.6, mix: 0.55, cutoff: 400, resonance: 10, wave: 'sine' },
   ];
   let presetIdx = 0;
 
   document.getElementById('btn-presets').addEventListener('click', () => {
     presetIdx = (presetIdx + 1) % presets.length;
     const pp2 = document.getElementById('btn-presets');
-    if (pp2) pp2.style.animationDuration = Math.max(0.4, 1.3 - presetIdx*0.3).toFixed(2)+'s';
+    if (pp2) pp2.style.animationDuration = Math.max(0.4, 1.3 - presetIdx*0.13).toFixed(2)+'s';
     const p = presets[presetIdx];
-    const NOMBRES = ['SIRENA', 'DUB', 'LASER', 'ALARMA'];
+    const NOMBRES = ['SIRENA', 'DUB', 'LASER', 'ALARMA', 'SIRENA 2', 'BEEP', 'AIRHORN', 'TERREMOTO'];
     if (pp2) pp2.textContent = NOMBRES[presetIdx] || 'PREAJUSTES';
     // Update wave
     waveType = p.wave;
