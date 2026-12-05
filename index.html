@@ -2669,14 +2669,26 @@ BeatDetektor.modules.vis.VU.prototype.getLevel = function(x)
         bdLastStation = currentStationIdx;
         bd = new BeatDetektor(85, 169);
         bdHist = [];
-        if (currentStationIdx === -1 && bpmBadge) bpmBadge.textContent = '-- BPM';
+        // El badge viejo era de la emisora anterior: fuera hasta que haya dato nuevo
+        if (bpmBadge) bpmBadge.classList.add('hidden');
       }
-      if (currentStationIdx === -1) return; // radio apagada
+      if (currentStationIdx === -1) { // radio apagada
+        if (bpmBadge) bpmBadge.classList.add('hidden');
+        return;
+      }
+      // La vía raw (<audio> sin Web Audio) no llega al analizador: sin BPM real,
+      // mejor sin badge que un 85 congelado.
+      const stNow = stations[currentStationIdx];
+      if (radioViaRaw || (stNow && stNow.nocors)) {
+        if (bpmBadge && !bpmBadge.classList.contains('hidden')) bpmBadge.classList.add('hidden');
+        return;
+      }
       bdNode.getByteFrequencyData(bdU8);
       for (let i = 0; i < bdU8.length; i++) bdF[i] = bdU8[i] / 255;
       bd.process(audioCtx.currentTime, bdF);
       const bpm = bd.win_bpm_int / 10; // BeatDetektor indexa el contest en BPM×10
-      if (bpm > 0) {
+      // Solo mostrar con calidad real acumulada: evita el 85 congelado sobre silencio
+      if (bpm > 0 && bd.quality_total > 1500) {
         bdHist.push(bpm);
         if (bdHist.length > 8) bdHist.shift();
         const s = bdHist.slice().sort((a, b) => a - b);
@@ -3210,6 +3222,8 @@ function makeDistortionCurve(amount) {
   // stream no puede pasar por Web Audio, así que suena en un <audio> aparte.
   const radioAudioRaw = new Audio();
   radioAudioRaw.preload = 'none';
+  // true mientras suena la vía raw (<audio> sin Web Audio): el BPM no puede analizarse
+  let radioViaRaw = false;
   const radioNext = document.getElementById('radio-next');
   const radioOff = document.getElementById('radio-off');
   const radioDisplay = document.getElementById('radio-display-text');
@@ -3663,6 +3677,7 @@ const capsuleClip = document.createElement('video');
   function playRadio(idx) {
     listenerCounter.stop();
     currentStationIdx = idx;
+    radioViaRaw = false;
     if (radioNext) radioNext.classList.remove('pulse');
     bpmResetFlag = true;
     radioVisualsOn();  // el cubo entra ya al presionar (no espera al stream)
@@ -3715,6 +3730,7 @@ const capsuleClip = document.createElement('video');
     // Emisoras sin cabecera CORS: Web Audio las silenciaría, así que se
     // reproducen en un <audio> independiente (sin efectos ni BPM, pero suenan).
     if (st.nocors) {
+      radioViaRaw = true;
       try { radioAudioRaw.pause(); } catch(e) {}
       radioAudioRaw.volume = radioAudio.volume;
       radioAudioRaw.src = st.url;
@@ -3752,18 +3768,23 @@ const capsuleClip = document.createElement('video');
         radioDisplay.classList.remove("stopped");
       }).catch(err => {
         console.warn('Radio play error:', err);
-        // CORS or autoplay policy error - show informative message
         if (err.name === 'NotAllowedError') {
           radioDisplay.textContent = "TOCA DE NUEVO PARA REPRODUCIR";
-        } else {
-          radioDisplay.textContent = "ERROR - PROBANDO SIG.";
+          radioDisplay.classList.add("stopped");
+          return; // política de autoplay: el usuario reintenta
         }
-        radioDisplay.classList.add("stopped");
-        // Auto-advance after error
-        setTimeout(() => {
-          const next = (idx + 1) % stations.length;
-          if (next !== idx && currentStationIdx === idx) playRadio(next);
-        }, 1500);
+        // Error de carga (típico: la emisora no manda CORS aunque no esté marcada).
+        // La MISMA emisora suena por la vía raw (sin efectos ni BPM) en vez de saltarla.
+        try { radioAudio.pause(); radioAudio.removeAttribute('src'); radioAudio.load(); } catch(e) {}
+        radioViaRaw = true;
+        radioAudioRaw.volume = radioAudio.volume;
+        radioAudioRaw.src = st.url;
+        const pRaw = radioAudioRaw.play();
+        if (pRaw && pRaw.then) {
+          pRaw.then(onPlaying).catch(onPlayError);
+        } else {
+          onPlaying();
+        }
       });
     }
   }
