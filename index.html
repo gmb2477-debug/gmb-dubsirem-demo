@@ -856,11 +856,6 @@ body.siren-firing #radio-cube-vid {
   filter: drop-shadow(0 4px 16px rgba(0,0,0,0.35));
   pointer-events: none;
   image-rendering: auto;
-  /* El video del cubo viene con fondo negro quemado (sin alfa): con "screen"
-     el negro se vuelve invisible contra el fondo del splash (pantalla-verde digital).
-     El drop-shadow con negro sobre blend screen ensuciaba el resultado -> fuera. */
-  mix-blend-mode: screen;
-  filter: none;
 }
 .splash-coin:active {
   animation: none;
@@ -1244,7 +1239,7 @@ body.siren-firing #radio-cube-vid {
   </div>
   <!-- Coin 3D overlay -->
   <div id="splash-coin" class="splash-coin">
-    <video id="coin-img" class="splash-cube-video" src="radio-cube.webm" muted loop playsinline autoplay></video>
+    <img id="coin-img" class="splash-cube-video" src="radio-cube-alpha.webp" alt="">
   </div>
   <!-- Intro video animado (entra tras girar la moneda) -->
   <video id="intro-video" src="intro.mp4" playsinline muted preload="auto"></video>
