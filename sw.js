@@ -1,5 +1,5 @@
 /* GMB-DubSireM service worker: app instalable y funciona offline (la radio necesita red). */
-const CACHE = 'gmb-dubsirem-v3';
+const CACHE = 'gmb-dubsirem-v4';  // v4: busto/cubo WebP solidos + fix pausa de radio
 
 self.addEventListener('install', (e) => { self.skipWaiting(); });
 

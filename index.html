@@ -3655,10 +3655,12 @@ const capsuleClip = document.createElement('video');
 
   function stopRadio() {
     listenerCounter.stop();
+    if (radioLoadTimer) clearTimeout(radioLoadTimer);
     try { radioAudioRaw.pause(); radioAudioRaw.removeAttribute('src'); radioAudioRaw.load(); } catch(e) {}
     teardownHls();
-    radioAudio.pause();
+    try { radioAudio.pause(); } catch(e) {}
     radioAudio.src = "";
+    try { radioAudioRaw.pause(); } catch(e) {}  // por si algo estaba por arrancar
     currentStationIdx = -1;
     radioDisplay.textContent = "APAGADA";
     radioDisplay.classList.add("stopped");
@@ -3702,6 +3704,7 @@ const capsuleClip = document.createElement('video');
 
     // Helpers de éxito/error compartidos por ambas rutas (directa y HLS).
     const onPlaying = () => {
+      if (currentStationIdx !== idx) return; // la apagaron mientras cargaba: no revivir
       if (radioLoadTimer) clearTimeout(radioLoadTimer);
       radioDisplay.textContent = ">>> " + st.name + " <<<";
       radioDisplay.classList.remove("stopped");
@@ -3770,6 +3773,7 @@ const capsuleClip = document.createElement('video');
         }
         // Error de carga (típico: la emisora no manda CORS aunque no esté marcada).
         // La MISMA emisora suena por la vía raw (sin efectos ni BPM) en vez de saltarla.
+        if (currentStationIdx !== idx) return; // la apagaron mientras cargaba
         try { radioAudio.pause(); radioAudio.removeAttribute('src'); radioAudio.load(); } catch(e) {}
         radioViaRaw = true;
         radioAudioRaw.volume = radioAudio.volume;
@@ -4531,6 +4535,22 @@ const capsuleClip = document.createElement('video');
   });
 
   radioAudio.addEventListener('pause', listenerCounter.stop);
+
+  // Pausa/play desde la notificación de media de Chrome/Android y pantalla de bloqueo
+  if ('mediaSession' in navigator) {
+    try {
+      navigator.mediaSession.metadata = new MediaMetadata({
+        title: 'Dub Siren Radio',
+        artist: 'GMB \u00b7 Radio Dub',
+        album: 'DubSirem'
+      });
+      navigator.mediaSession.setActionHandler('pause', function () { stopRadio(); });
+      navigator.mediaSession.setActionHandler('play', function () {
+        if (currentStationIdx === -1) playRadio(0);
+      });
+      navigator.mediaSession.setActionHandler('stop', function () { stopRadio(); });
+    } catch (e) {}
+  }
   radioAudio.addEventListener('ended', listenerCounter.stop);
   radioAudio.addEventListener('emptied', listenerCounter.stop);
   radioAudio.addEventListener('error', listenerCounter.stop);
