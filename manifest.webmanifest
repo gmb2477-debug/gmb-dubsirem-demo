@@ -6,7 +6,7 @@
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#111111",
+  "background_color": "#d5531a",
   "theme_color": "#fe1d25",
   "description": "Radio dub en vivo + sirena GMB. Por Guillermo Moran B.",
   "icons": [

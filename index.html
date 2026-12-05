@@ -2373,8 +2373,10 @@ BeatDetektor.modules.vis.VU.prototype.getLevel = function(x)
 
     introVideo.addEventListener('ended', finish, { once: true });
     introVideo.addEventListener('error', finish, { once: true });
+    // Si el video no arranca a reproducirse (autoplay bloqueado en app instalada), entra directo
+    setTimeout(function () { if (!done && introVideo.paused) finish(); }, 2500);
     // Salvavidas: forzar entrada si 'ended' nunca dispara
-    setTimeout(finish, 14000);
+    setTimeout(finish, 9000);
   }
 
   function enterApp() {
@@ -4440,6 +4442,20 @@ const capsuleClip = document.createElement('video');
     if (!deferredPrompt) deferredPrompt = { prompt: function () {} };
     cornerChip.classList.add('show');
   };
+
+  // === RED DE SEGURIDAD: la app nunca queda en pantalla negra ===
+  // Si algo truena a mitad de la entrada (splash fuera, app oculta), se revela igual.
+  function installSafetyReveal() {
+    try {
+      const a = document.getElementById('app');
+      const s = document.getElementById('splash');
+      if (a && a.classList.contains('hidden') && s && s.style.display === 'none') {
+        a.classList.remove('hidden');
+      }
+    } catch (e) {}
+  }
+  window.addEventListener('error', installSafetyReveal);
+  window.addEventListener('unhandledrejection', installSafetyReveal);
 
   // === SERVICE WORKER (archivo real, app instalable y offline) ===
   if ('serviceWorker' in navigator && window.isSecureContext) {
