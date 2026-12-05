@@ -856,6 +856,11 @@ body.siren-firing #radio-cube-vid {
   filter: drop-shadow(0 4px 16px rgba(0,0,0,0.35));
   pointer-events: none;
   image-rendering: auto;
+  /* El video del cubo viene con fondo negro quemado (sin alfa): con "screen"
+     el negro se vuelve invisible contra el fondo del splash (pantalla-verde digital).
+     El drop-shadow con negro sobre blend screen ensuciaba el resultado -> fuera. */
+  mix-blend-mode: screen;
+  filter: none;
 }
 .splash-coin:active {
   animation: none;
@@ -4477,6 +4482,35 @@ const capsuleClip = document.createElement('video');
   }
   window.addEventListener('error', installSafetyReveal);
   window.addEventListener('unhandledrejection', installSafetyReveal);
+
+  // === CONTADOR DE USO (anónimo): cuántos abren e instalan la app ===
+  // Contadores: open = abrieron en navegador; standalone = abrieron como app instalada;
+  // intent = tocaron "Instalar app"; installed = instalación confirmada (Chrome; iOS no emite).
+  (function () {
+    var STATS_URL = 'https://dub-siren-radio-stats.dubsirem-listeners.workers.dev/hit';
+    function hit(k) {
+      try {
+        var body = JSON.stringify({ k: k });
+        if (navigator.sendBeacon) navigator.sendBeacon(STATS_URL, body);
+        else fetch(STATS_URL, { method: 'POST', body: body, keepalive: true });
+      } catch (e) {}
+    }
+    function hitOnce(k) {
+      try {
+        if (sessionStorage.getItem('dsr-hit-' + k)) return;
+        sessionStorage.setItem('dsr-hit-' + k, '1');
+      } catch (e) {}
+      hit(k);
+    }
+    // Apertura: standalone = corrió como app instalada (teléfono o computadora)
+    var standalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+    hitOnce(standalone ? 'standalone' : 'open');
+    // Intención de instalar (cuenta también en iOS, que no reporta instalaciones)
+    var goBtn = document.getElementById('corner-install-go');
+    if (goBtn) goBtn.addEventListener('click', function () { hitOnce('intent'); });
+    // Instalación real confirmada (Chrome/Android/Mac/PC)
+    window.addEventListener('appinstalled', function () { hit('installed'); });
+  })();
 
   // === SERVICE WORKER (archivo real, app instalable y offline) ===
   if ('serviceWorker' in navigator && window.isSecureContext) {
