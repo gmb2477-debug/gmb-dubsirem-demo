@@ -858,6 +858,14 @@ body.siren-firing #radio-cube-vid {
   pointer-events: none;
   image-rendering: auto;
 }
+/* Al tocar el cubo del splash: giros rapidos mientras se entra */
+.splash-cube-video.spin {
+  animation: coin-spin 0.9s cubic-bezier(.25,.1,.25,1) forwards;
+}
+@keyframes coin-spin {
+  from { transform: rotate(0deg) scale(1); }
+  to   { transform: rotate(900deg) scale(0.7); }
+}
 .splash-coin:active {
   animation: none;
   transform: translate(-50%, -50%) scale(0.95);
@@ -1285,7 +1293,7 @@ body.siren-firing #radio-cube-vid {
             // los navegadores (incluido Safari/iOS). La alternancia va por temporizador.
             var CUBE_SRC = 'radio-cube-alpha.webp';
             var BUST_SRC = 'bust-360-alpha.webp';
-            var CUBE_MS = 8000;    // duración del ciclo del cubo (video verde 8 s)
+            var CUBE_MS = 39200;   // ciclo ping-pong del cubo: 392 frames × 100 ms
             var BUST_MS = 15000;   // duración de una vuelta del busto
             // El #promo-fax vive mas abajo en el DOM: esperar a que exista.
             // La HOJA DE FAX funciona en todos los navegadores (es MP4 normal);
@@ -1354,7 +1362,7 @@ body.siren-firing #radio-cube-vid {
                 if (playingPromo) return;          // el fax manda mientras esta fuera
                 phaseCount++;
                 if (phase === 'cube') {
-                  if (phaseCount >= 3) playPhase('bust');   // cubo x3 (24 s) antes del busto
+                  if (phaseCount >= 1) playPhase('bust');   // un ciclo ping-pong (39 s) y va al busto
                   else schedule(CUBE_MS);
                 } else {
                   if (phaseCount >= 2) {
@@ -2380,9 +2388,8 @@ BeatDetektor.modules.vis.VU.prototype.getLevel = function(x)
     // Hide the hint
     if (splashHint) splashHint.classList.add('hidden');
 
-    // Al presionar: acelera la animacion propia del cubo
-    try { coinImg.playbackRate = 5; } catch(e) {}
-    setTimeout(function(){ try { coinImg.pause(); } catch(e) {} }, 800);
+    // Al presionar: el cubo da los giros rapidos mientras se entra
+    try { coinImg.classList.add('spin'); } catch(e) {}
 
     // Tras girar la moneda: desvanece el naranja y entra el video animado
     setTimeout(playIntroThenApp, 700);
