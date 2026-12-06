@@ -4482,20 +4482,30 @@ const capsuleClip = document.createElement('video');
   // intent = tocaron "Instalar app"; installed = instalación confirmada (Chrome; iOS no emite).
   (function () {
     var STATS_URL = 'https://dub-siren-radio-stats.dubsirem-listeners.workers.dev/hit';
-    function hit(k) {
+    function hit(k, id) {
       try {
-        var body = JSON.stringify({ k: k });
+        var body = id ? JSON.stringify({ k: k, id: id }) : JSON.stringify({ k: k });
         if (navigator.sendBeacon) navigator.sendBeacon(STATS_URL, body);
         else fetch(STATS_URL, { method: 'POST', body: body, keepalive: true });
       } catch (e) {}
     }
-    function hitOnce(k) {
+    function hitOnce(k, id) {
       try {
         if (sessionStorage.getItem('dsr-hit-' + k)) return;
         sessionStorage.setItem('dsr-hit-' + k, '1');
       } catch (e) {}
-      hit(k);
+      hit(k, id);
     }
+    // ID anónimo del dispositivo: puro azar, se queda en el aparato, no lleva datos personales
+    var deviceId = null;
+    try {
+      deviceId = localStorage.getItem('dsr-did');
+      if (!deviceId) {
+        deviceId = Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
+        localStorage.setItem('dsr-did', deviceId);
+      }
+    } catch (e) { deviceId = Math.random().toString(36).slice(2, 12); }
+    hitOnce('device', deviceId);
     // Apertura: standalone = corrió como app instalada (teléfono o computadora)
     var standalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
     hitOnce(standalone ? 'standalone' : 'open');
