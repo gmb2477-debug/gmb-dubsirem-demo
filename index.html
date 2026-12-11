@@ -1276,6 +1276,8 @@ body.siren-firing #radio-cube-vid {
   }
   #promo-fax{position:absolute;left:26%;top:-6px;width:76%;max-width:400px;aspect-ratio:9/16;z-index:60;pointer-events:none;transform:translateY(-118%);visibility:hidden;transition:transform .95s cubic-bezier(.45,0,.2,1), visibility 0s linear .95s;filter:drop-shadow(0 14px 26px rgba(0,0,0,.55));}
   #promo-fax.down{transform:translateY(2%);visibility:visible;transition:transform .95s cubic-bezier(.45,0,.2,1), visibility 0s;}
+#promo-fax.hold{animation:fax-pulse 1.6s ease-in-out infinite;} 
+@keyframes fax-pulse{0%,100%{scale:1;} 50%{scale:1.035;} } 
   #promo-fax video{width:100%;height:100%;object-fit:cover;display:block;border-radius:6px;background:#111;}
 </style>
   <div class="panel radio-panel" id="radio-panel">
@@ -1302,7 +1304,7 @@ body.siren-firing #radio-cube-vid {
               var phase = 'cube', phaseCount = 0, cycleTimer = null, playingPromo = false;
               var fax = document.getElementById('promo-fax');
               var promoVid = document.getElementById('promo-vid');
-              var HOLD_MS = 3000;            // tras terminar el video, la hoja queda 3 s mas
+              var HOLD_MS = 9000;   // la hoja se queda palpitando ~9 s para que la gente lea el flyer            // tras terminar el video, la hoja queda 3 s mas
               // === NO MOLESTAR: la promo solo sale cuando nadie toca la radio ===
               var IDLE_MS = 20000;           // minimo de inactividad para que salga
               var lastInteraction = Date.now();
@@ -1335,6 +1337,7 @@ body.siren-firing #radio-cube-vid {
                 return true;
               }
               function hidePromo() {
+                fax.classList.remove('hold');   // se quita la palpitación
                 fax.classList.remove('down');   // la hoja sube y se va
                 setTimeout(function () {
                   playingPromo = false;
@@ -1342,6 +1345,7 @@ body.siren-firing #radio-cube-vid {
                 }, 1000);
               }
               promoVid.addEventListener('ended', function () {
+                fax.classList.add('hold');   // palpitando: respiración suave
                 setTimeout(hidePromo, HOLD_MS);
               });
               // Salvavidas: si 'ended' nunca dispara (buffering), la hoja se va igual
