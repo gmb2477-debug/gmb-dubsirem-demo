@@ -1315,11 +1315,20 @@ body.siren-firing #radio-cube-vid {
               document.addEventListener('touchstart', markInteraction, { passive: true });
               document.addEventListener('keydown', markInteraction);
               document.addEventListener('wheel', markInteraction, { passive: true });
+              // Alternancia de promos: primero la GALAXIA (la nueva), luego el flyer (el anterior), y se alterne
+              var PROMO_FILES = ['dub-radio-galaxia.mp4', 'dub-radio-promo.mp4'];
+              var promoIdx = 0;
               function showPromo() {
                 if (playingPromo) return false;
                 // Si hubo interaccion reciente (sirena, perillas, botones), no molestar
                 if (Date.now() - lastInteraction < IDLE_MS) return false;
                 playingPromo = true;
+                var want = PROMO_FILES[promoIdx % PROMO_FILES.length];
+                if (promoVid.src.indexOf(want) === -1) {
+                  promoVid.src = want;
+                  promoVid.load();
+                }
+                promoIdx++;
                 promoVid.currentTime = 0;
                 fax.classList.add('down');
                 promoVid.play().catch(function(){});
