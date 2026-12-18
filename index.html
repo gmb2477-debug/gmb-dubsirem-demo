@@ -201,6 +201,11 @@ body {
   flex-direction: column;
   align-items: stretch;
 }
+/* SWIPE EN LA PANTALLA VERDE: izquierda = emisora anterior, derecha = siguiente.
+   touch-action:pan-y deja el scroll vertical normal pero captura el gesto horizontal. */
+.radio-display { touch-action: pan-y; -webkit-user-select: none; user-select: none; cursor: grab; }
+.radio-display.swiping { cursor: grabbing; }
+.radio-display-text.swipe-hint { animation: none !important; transform: none !important; }
 .radio-display {
   width: 100%;
   height: 44px;
@@ -1265,6 +1270,36 @@ body.siren-firing #radio-cube-vid {
   <!-- Radio Panel -->
 <style id="promo-fax-css">
   #radio-panel{position:relative;z-index:30;}
+    #radio-next{ position:relative; overflow:hidden; }
+  #radio-next .btn-sub{
+    display:block; font-size:7px; font-weight:700; letter-spacing:.3px;
+    line-height:1; opacity:.62; margin-top:2px; text-transform:none;
+  }
+  #radio-next .hold-bar{
+    position:absolute; left:0; bottom:0; height:3px; width:0%;
+    background:#39ff8a; box-shadow:0 0 6px rgba(57,255,138,.9);
+    pointer-events:none; transition:width 60ms linear;
+  }
+  /* Aviso de retroceso: la pantalla parpadea en ámbar con flechas << */
+  .radio-display.back-flash{ animation: backFlash .55s ease-out 1; }
+  @keyframes backFlash{
+    0%{ box-shadow: inset 0 0 10px rgba(0,0,0,.5), 0 0 0 0 rgba(255,190,40,0);
+        background:#00ff00; }
+    40%{ box-shadow: inset 0 0 14px rgba(0,0,0,.45), 0 0 18px 6px rgba(255,190,40,.95);
+         background:#ffd23d; }
+    100%{ box-shadow: inset 0 0 10px rgba(0,0,0,.5), 0 0 8px rgba(0,255,0,.2);
+          background:#00ff00; }
+  }
+  /* Retrocediendo: el propio botón lo avisa (discreto) */
+  #radio-next.back-on{
+    border-color:#ffbe28 !important;
+    color:#ffe9a8 !important;
+    background:linear-gradient(180deg,#3a3220 0%,#241d10 100%) !important;
+    box-shadow:0 0 10px 2px rgba(255,190,40,.55) !important;
+  }
+  #radio-next.back-blink .btn-sub::after{ content:""; }
+  #radio-next.back-blink .btn-sub{ opacity:1; color:#ffd76a; }
+  #radio-next.back-idle{ border-color:#ff4b4b !important; color:#ffd9d9 !important; }
   #radio-next.pulse{
     animation: btnPulse 1.4s ease-in-out infinite;
     border-color:#ff4b4b;
@@ -1391,7 +1426,7 @@ body.siren-firing #radio-cube-vid {
     </div>
     <div class="radio-body">
       <div class="radio-controls">
-        <button class="btn-radio" id="radio-next">SIGUIENTE</button>
+        <button class="btn-radio" id="radio-next">SIGUIENTE<span class="btn-sub">mantén = atrás</span><span class="hold-bar" id="radio-hold-bar"></span></button>
         <button class="btn-radio" id="radio-off">APAGAR</button>
         <button class="btn-radio" id="radio-dly-btn" aria-pressed="false" title="Activar/desactivar el efecto Delay sobre la radio">DELAY</button>
       </div>
@@ -3801,13 +3836,102 @@ const capsuleClip = document.createElement('video');
     }
   }
 
-  radioNext.addEventListener('click', () => {
+  // Avanza / retrocede de emisora (navegación circular).
+  function nextRadio() {
     let nextIdx = currentStationIdx + 1;
-    if (nextIdx >= stations.length) {
-      nextIdx = 0;
-    }
+    if (nextIdx >= stations.length) { nextIdx = 0; }
     playRadio(nextIdx);
-  });
+  }
+  function prevRadio() {
+    let prevIdx = currentStationIdx - 1;
+    if (prevIdx < 0) { prevIdx = stations.length - 1; }
+    playRadio(prevIdx);
+  }
+
+  // ATRÁS con el MISMO botón, en teléfono y en computadora:
+  //  · toque/click corto  = siguiente emisora
+  //  · doble toque        = emisora anterior
+  //  · mantener pulsado   = emisora anterior (con barra de progreso en el botón)
+  (function initRadioPressNav() {
+    const HOLD_MS = 550;    // mantener pulsado para retroceder
+    const DBL_MS  = 300;    // ventana del doble toque
+    let holdTimer = null, tapTimer = null, held = false;
+    const holdBar = document.getElementById('radio-hold-bar');
+
+    // Señal visual DENTRO del propio botón (discreta, sin tocar la pantalla)
+    function btnState(on) {
+      if (!radioNext) return;
+      radioNext.classList.toggle('back-on', !!on);
+    }
+    function btnBackBlink() {
+      if (!radioNext) return;
+      btnState(true);
+      radioNext.classList.remove('back-blink');
+      void radioNext.offsetWidth;
+      radioNext.classList.add('back-blink');
+      setTimeout(function () { radioNext.classList.remove('back-blink'); btnState(false); }, 700);
+    }
+    function goBack() {
+      if (currentStationIdx === -1) {
+        if (radioNext) radioNext.classList.add('back-idle');
+        setTimeout(function () { radioNext.classList.remove('back-idle'); }, 700);
+        return;
+      }
+      try { if (navigator.vibrate) navigator.vibrate(25); } catch (e) {}
+      btnBackBlink();
+      prevRadio();
+    }
+    function holdProgress(on) {
+      if (!holdBar) return;
+      if (!on) { holdBar.style.transition = 'none'; holdBar.style.width = '0%'; return; }
+      holdBar.style.transition = 'none'; holdBar.style.width = '0%';
+      void holdBar.offsetWidth;
+      holdBar.style.transition = 'width ' + HOLD_MS + 'ms linear';
+      holdBar.style.width = '100%';
+    }
+
+    function pressStart(e) {
+      held = false;
+      if (e && e.shiftKey) { e.preventDefault(); clearTimeout(tapTimer); tapTimer = null; goBack(); return; }
+      clearTimeout(holdTimer);
+      btnState(true);
+      holdProgress(true);
+      holdTimer = setTimeout(function () {
+        held = true;
+        clearTimeout(tapTimer); tapTimer = null;
+        holdProgress(false);
+        goBack();
+      }, HOLD_MS);
+    }
+    function pressEnd() {
+      clearTimeout(holdTimer); holdTimer = null;
+      holdProgress(false);
+      if (!held) btnState(false);
+    }
+    // Un toque suelto: espera un momento por si viene un segundo toque (doble).
+    function tapRelease(e) {
+      if (held) { held = false; if (e) { e.preventDefault(); e.stopPropagation(); } return; }
+      if (tapTimer) {                 // segundo toque => atrás
+        clearTimeout(tapTimer); tapTimer = null;
+        if (e) { e.preventDefault(); e.stopPropagation(); }
+        goBack();
+        return;
+      }
+      tapTimer = setTimeout(function () { tapTimer = null; nextRadio(); }, DBL_MS);
+    }
+
+    // Táctil
+    radioNext.addEventListener('touchstart', pressStart, { passive: true });
+    radioNext.addEventListener('touchend', function (e) { pressEnd(); tapRelease(e); });
+    radioNext.addEventListener('touchcancel', pressEnd);
+    // Ratón / teclado
+    radioNext.addEventListener('mousedown', pressStart);
+    radioNext.addEventListener('mouseup', pressEnd);
+    radioNext.addEventListener('mouseleave', pressEnd);
+    radioNext.addEventListener('click', function (e) { tapRelease(e); });
+    // Atajos de escritorio extra: clic derecho y Shift+clic
+    radioNext.addEventListener('contextmenu', function (e) { e.preventDefault(); goBack(); });
+  })();
 
   radioOff.addEventListener('click', stopRadio);
 
@@ -4584,6 +4708,9 @@ const capsuleClip = document.createElement('video');
     if (!localStorage.getItem('gmb_welcomed')) {
       setTimeout(() => {
         showToast('Mantén DISPARAR para sonar · Gira perillas con flechas o rueda', 4000);
+        setTimeout(() => {
+          try { showToast('SIGUIENTE avanza · mantén pulsado SIGUIENTE para volver atrás', 5000); } catch(e) {}
+        }, 6000);
         localStorage.setItem('gmb_welcomed', '1');
       }, 1500);
     }
