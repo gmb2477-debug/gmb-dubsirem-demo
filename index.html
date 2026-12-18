@@ -3669,11 +3669,6 @@ const capsuleClip = document.createElement('video');
   const DEFAULT_STATIONS = [
     { name: "Dublab", url: "https://dublab.out.airtime.pro/dublab_a" },
     { name: "Operator Radio", url: "https://origin.streamnerd.nl/operator/operator/icecast.audio" },
-    { name: "Worldwide FM", url: "https://worldwide-fm.radiocult.fm/stream" },
-    { name: "Rinse FM", url: "https://admin.stream.rinse.fm/proxy/rinse_uk/stream", nocors: true },
-    { name: "Defected Radio", url: "https://solid41.streamupsolutions.com/proxy/tbkhkrlu/stream", nocors: true },
-    { name: "Kool FM", url: "https://admin.stream.rinse.fm/proxy/kool/stream", nocors: true },
-    { name: "SWU FM - Bristol UK", url: "https://admin.stream.rinse.fm/proxy/swu/stream", nocors: true },
     { name: "Dr. Dick's Dub", url: "https://streamer.radio.co/s0635c8b0d/listen" },
     { name: "Radio Nova Reggae", url: "https://novazz.ice.infomaniak.ch/novazz-128.mp3" },
     { name: "Sub FM", url: "https://subfm.radioca.st/SubFMMount?type=http" },
@@ -3688,9 +3683,7 @@ const capsuleClip = document.createElement('video');
     { name: "The Lot Radio", url: "https://livepeercdn.studio/hls/85c28sa2o8wppm58/index.m3u8" },
     { name: "RTFM Lounge", url: "https://streaming.brol.tech/rtfmlounge" },
     { name: "Brum Radio", url: "https://uk3.internet-radio.com/proxy/brumradio?mp=/stream" },
-    { name: "Majestic Jukebox", url: "https://uk3.internet-radio.com/proxy/majesticjukebox?mp=/stream" },
-    // Bot Pod Radio FM (ThE BoAt Pod) al final: esta fuera del aire por ahora.
-    { name: "ThE BoAt Pod", url: "https://theboatpod.out.airtime.pro/theboatpod_a" }
+    { name: "Majestic Jukebox", url: "https://uk3.internet-radio.com/proxy/majesticjukebox?mp=/stream" }
   ];
   const STATIONS_KEY = 'gmb_stations_v1';
   let stations;
@@ -3721,16 +3714,6 @@ const capsuleClip = document.createElement('video');
   };
   // Emisoras a anexar si no existen ya (por URL). Conserva el orden del usuario.
   const STATION_ADDITIONS = [
-    // SWU FM (Bristol: dub, reggae, jungle, DnB, dubstep, grime) — HE-AAC 128 kbps, sin CORS.
-    { name: "SWU FM - Bristol UK", url: "https://admin.stream.rinse.fm/proxy/swu/stream", nocors: true },
-    // Kool FM (Londres, desde Rinse) — HE-AAC 128 kbps, sin CORS.
-    { name: "Kool FM", url: "https://admin.stream.rinse.fm/proxy/kool/stream", nocors: true },
-    // Defected Radio (Defected Records, Londres) — HE-AACv2 64 kbps, sin CORS.
-    { name: "Defected Radio", url: "https://solid41.streamupsolutions.com/proxy/tbkhkrlu/stream", nocors: true },
-    // Rinse FM (Londres) — Icecast HE-AAC 128 kbps.
-    { name: "Rinse FM", url: "https://admin.stream.rinse.fm/proxy/rinse_uk/stream", nocors: true },
-    // Worldwide FM (Londres) — Icecast MP3 320 kbps.
-    { name: "Worldwide FM", url: "https://worldwide-fm.radiocult.fm/stream" },
     // La que sonaba "en lugar de" The Lot Radio, ahora con su nombre real.
     { name: "RTFM Lounge", url: "https://streaming.brol.tech/rtfmlounge" },
     // Añade Operator Radio a las listas guardadas que ya existen.
@@ -3768,19 +3751,20 @@ const capsuleClip = document.createElement('video');
       }
     });
 
-    // Bot Pod Radio FM (ThE BoAt Pod) debe quedar SIEMPRE al final de la lista.
-    const STATION_APPEND = [
-      { name: "ThE BoAt Pod", url: "https://theboatpod.out.airtime.pro/theboatpod_a" }
+    // Emisoras que NO eran de la lista original (se agregaron despues sin
+    // autorizacion): se sacan tambien de las listas ya guardadas.
+    const STATION_REMOVED = [
+      "https://theboatpod.out.airtime.pro/theboatpod_a",
+      "https://admin.stream.rinse.fm/proxy/rinse_uk/stream",
+      "https://solid41.streamupsolutions.com/proxy/tbkhkrlu/stream",
+      "https://admin.stream.rinse.fm/proxy/kool/stream",
+      "https://admin.stream.rinse.fm/proxy/swu/stream",
+      "https://worldwide-fm.radiocult.fm/stream"
     ];
-    STATION_APPEND.forEach(add => {
-      const idx = stations.findIndex(s => s && s.url === add.url);
-      if (idx === -1) { stations.push({ name: add.name, url: add.url }); changed = true; }
-      else if (idx !== stations.length - 1) {
-        stations.splice(idx, 1);
-        stations.push({ name: add.name, url: add.url });
-        changed = true;
-      }
-    });
+    const before = stations.length;
+    stations = stations.filter(s => !(s && STATION_REMOVED.indexOf(s.url) !== -1));
+    if (stations.length !== before) changed = true;
+
     if (changed) { try { localStorage.setItem(STATIONS_KEY, JSON.stringify(stations)); } catch (e) {} }
   })();
   function persistStations() {
