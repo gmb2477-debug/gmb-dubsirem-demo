@@ -121,6 +121,17 @@ body {
   opacity: 1;
   transform: translateY(-50%) scale(1.05);
 }
+/* Movil: el cubo y el busto 360 un poco mas pequenos y pegados a la derecha */
+@media (max-width: 767px) {
+  .radio-cube-screen {
+    width: 122px;
+    height: 94px;
+    right: -12px;
+  }
+  .radio-cube-screen.show {
+    transform: translateY(-50%) scale(0.92);
+  }
+}
 /* Video/imagen interna: es lo que se tiñe y deforma con el sonido del synth */
 .radio-cube-screen video,
 .radio-cube-screen img {
