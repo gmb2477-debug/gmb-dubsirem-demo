@@ -225,7 +225,7 @@ body {
 }
 .radio-display-text {
   font-family: 'Courier New', Courier, monospace;
-  font-size: 17px;
+  font-size: 13px;
   font-weight: 900;
   color: #003300;
   text-transform: uppercase;
@@ -952,12 +952,12 @@ body.siren-firing #radio-cube-vid {
 @media (min-width: 480px) {
   #app { max-width: 480px; }
   .radio-display { height: 92px; min-height: 92px; }
-  .radio-display-text { font-size: 19px; }
+  .radio-display-text { font-size: 14px; }
 }
 @media (min-width: 768px) and (orientation: landscape) {
   /* Tablet/desktop landscape: 2-column grid */
   .radio-display { height: 100px; min-height: 100px; }
-  .radio-display-text { font-size: 21px; }
+  .radio-display-text { font-size: 15px; }
   #app {
     max-width: 900px;
     display: grid !important;
@@ -993,7 +993,7 @@ body.siren-firing #radio-cube-vid {
   #radio-panel #radio-next .btn-sub { font-size: 9px; margin-top: 3px; opacity: .72; }
   #radio-panel #radio-next .hold-bar { height: 4px; }
   .radio-display { height: 112px; min-height: 112px; border-width: 3px; border-radius: 6px; }
-  .radio-display-text { font-size: 24px; }
+  .radio-display-text { font-size: 17px; }
   .bpm-badge { font-size: 12px; padding: 3px 10px; }
   .radio-panel { padding: 16px 20px; }
   .radio-controls { gap: 10px; }
@@ -1003,7 +1003,7 @@ body.siren-firing #radio-cube-vid {
   .btn-radio { font-size: 13px; padding: 11px 22px; }
   #radio-panel #radio-next .btn-sub { font-size: 10px; }
   .radio-display { height: 128px; min-height: 128px; }
-  .radio-display-text { font-size: 28px; }
+  .radio-display-text { font-size: 19px; }
   .knob { width: 76px; height: 76px; }
   .knob.small-knob { width: 58px; height: 58px; }
   .trigger-btn { width: 86px; height: 64px; }
@@ -1012,7 +1012,7 @@ body.siren-firing #radio-cube-vid {
 @media (min-width: 1700px) {
   #app { max-width: 1600px; }
   .radio-display { height: 144px; min-height: 144px; }
-  .radio-display-text { font-size: 32px; }
+  .radio-display-text { font-size: 21px; }
   .btn-radio { font-size: 14px; padding: 12px 26px; }
 }
 /* Small phones (very narrow) */
@@ -3476,6 +3476,93 @@ function makeDistortionCurve(amount) {
     }
     function drawKaleido(f) { (Math.floor(f / 110) % 2 === 0 ? kaleidoA : kaleidoB)(f); }
 
+    // --- Caleidoscopio en capa nítida -------------------------------------
+    // Se calcula píxel a píxel a la resolución REAL del canvas (sin rejilla de
+    // 18 filas) y con colores interpolados: sin escalones ni cuadritos.
+    let kimg = null, kSX = 1, kSY = 1;
+    function prepKaleido() {
+      if (!kimg || kimg.width !== hd.width || kimg.height !== hd.height) {
+        kimg = hctx.createImageData(hd.width, hd.height);
+      }
+      kSX = hd.width / gw; kSY = hd.height / gh;
+    }
+    const KCOLS = [[226,59,46],[247,197,49],[39,168,63],[31,116,214],[142,47,212],[255,106,213]];
+    function kaleidoHD_A(f) {
+      const W = hd.width, H = hd.height, cx = (W - 1) / 2, cy = (H - 1) / 2;
+      const rot = f * 0.012, d = kimg.data; let p = 0;
+      const n = KCOLS.length;
+      for (let y = 0; y < H; y++) {
+        const dy = (y - cy) / kSY;
+        for (let x = 0; x < W; x++) {
+          const dx = (x - cx) / kSX;
+          const r = Math.sqrt(dx * dx + dy * dy);
+          let a = Math.atan2(dy, dx) + rot;
+          const seg = Math.PI / 6; a = ((a % seg) + seg) % seg; a = Math.abs(a - seg);
+          const v = Math.sin(r * 0.85 - f * 0.22) + Math.sin(a * 7 + f * 0.16) + Math.sin(r * 0.4 + a * 5 - f * 0.12);
+          let pos = ((v + 3) / 6) * n;
+          let i0 = Math.floor(pos) % n, t = pos - Math.floor(pos);
+          if (i0 < 0) i0 += n;
+          const c0 = KCOLS[i0], c1 = KCOLS[(i0 + 1) % n];
+          d[p++] = c0[0] + (c1[0] - c0[0]) * t;
+          d[p++] = c0[1] + (c1[1] - c0[1]) * t;
+          d[p++] = c0[2] + (c1[2] - c0[2]) * t;
+          d[p++] = 255;
+        }
+      }
+      hctx.putImageData(kimg, 0, 0);
+    }
+    function kaleidoHD_B(f) {
+      const W = hd.width, H = hd.height, cx = (W - 1) / 2, cy = (H - 1) / 2, t = f * 0.02;
+      const axes = 4 + Math.round(2.5 + 2.5 * Math.sin(t * 0.37)), seg = Math.PI / axes;
+      const rot = t * 0.6, rf = 0.55 + 0.45 * Math.sin(t * 0.23), af = 4 + 3 * Math.sin(t * 0.31),
+            zoom = 1 + 0.5 * Math.sin(t * 0.17), hue0 = (f * 1.7) % 360, d = kimg.data; let p = 0;
+      for (let y = 0; y < H; y++) {
+        const dy = (y - cy) / kSY;
+        for (let x = 0; x < W; x++) {
+          const dx = (x - cx) / kSX;
+          let a = Math.atan2(dy, dx) + rot; const r = Math.sqrt(dx * dx + dy * dy) * zoom;
+          a = ((a % seg) + seg) % seg; a = Math.abs(a - seg / 2);
+          const v = Math.sin(r * rf - f * 0.16) + Math.sin(a * af + f * 0.12) + Math.sin(r * 0.4 + a * 4 - t);
+          const hue = ((hue0 + v * 55 + r * 7) % 360 + 360) % 360, light = 44 + 16 * Math.sin(v + t);
+          const c = hslToRgb(hue, 0.92, light / 100);
+          d[p++] = c[0]; d[p++] = c[1]; d[p++] = c[2]; d[p++] = 255;
+        }
+      }
+      hctx.putImageData(kimg, 0, 0);
+    }
+    function hslToRgb(h, s, l) {
+      const c = (1 - Math.abs(2 * l - 1)) * s, hp = (((h % 360) + 360) % 360) / 60;
+      const x = c * (1 - Math.abs((hp % 2) - 1)), m = l - c / 2;
+      let r = 0, g = 0, b = 0;
+      if (hp < 1) { r = c; g = x; } else if (hp < 2) { r = x; g = c; }
+      else if (hp < 3) { g = c; b = x; } else if (hp < 4) { g = x; b = c; }
+      else if (hp < 5) { r = x; b = c; } else { r = c; b = x; }
+      return [Math.round((r + m) * 255), Math.round((g + m) * 255), Math.round((b + m) * 255)];
+    }
+    function drawKaleidoHD(f) {
+      prepKaleido();
+      hctx.imageSmoothingEnabled = true;
+      hctx.imageSmoothingQuality = 'high';
+      (Math.floor(f / 110) % 2 === 0 ? kaleidoHD_A : kaleidoHD_B)(f);
+    }
+    // Videos (blanco/negro y cápsula) también en la capa nítida, a resolución real
+    function drawVideoHD(v) {
+      hctx.fillStyle = '#000'; hctx.fillRect(0, 0, hd.width, hd.height);
+      if (v.readyState >= 2) {
+        hctx.imageSmoothingEnabled = true;
+        hctx.imageSmoothingQuality = 'high';
+        hctx.drawImage(v, 0, 0, hd.width, hd.height);
+      }
+    }
+    function drawLimbicVideoHD() { drawVideoHD(lcdClip); }
+    function drawCapsuleVideoHD() { drawVideoHD(capsuleClip); }
+    const HD_DRAWERS = new Map([
+      [drawBombs, (f) => drawBombsHD(f)],
+      [drawKaleido, (f) => drawKaleidoHD(f)],
+      [drawLimbicVideo, () => drawLimbicVideoHD()],
+      [drawCapsuleVideo, () => drawCapsuleVideoHD()]
+    ]);
+
 
     // Video clip from the selected Pinterest pin, converted to monochrome white on black.
     // Full-width 720x130/30fps clip; canvas scales it to the LCD height.
@@ -3532,11 +3619,11 @@ const capsuleClip = document.createElement('video');
         if (!running) { running = true; resize(); canvas.style.display = 'block'; scheduleNext(); }
         if (ts - lastT > 55) {
           lastT = ts;
-          const isBombs = anims[animIdx] === drawBombs;
-          if (isBombs) {
+          const hdDrawer = HD_DRAWERS.get(anims[animIdx]);
+          if (hdDrawer) {
             canvas.style.display = 'none';
             hd.style.display = 'block';
-            drawBombsHD(gframe);
+            hdDrawer(gframe);
           } else {
             if (hd.style.display !== 'none') { hd.style.display = 'none'; hctx.clearRect(0, 0, hd.width, hd.height); }
             canvas.style.display = 'block';
