@@ -208,7 +208,8 @@ body {
 .radio-display-text.swipe-hint { animation: none !important; transform: none !important; }
 .radio-display {
   width: 100%;
-  height: 64px;
+  height: 80px;
+  min-height: 80px;
   background: #00ff00;
   border-radius: 4px;
   border: 2px solid #111;
@@ -221,7 +222,7 @@ body {
 }
 .radio-display-text {
   font-family: 'Courier New', Courier, monospace;
-  font-size: 15px;
+  font-size: 17px;
   font-weight: 900;
   color: #003300;
   text-transform: uppercase;
@@ -947,13 +948,13 @@ body.siren-firing #radio-cube-vid {
 /* === IMPROVED RESPONSIVE LAYOUT (ALL DEVICES) === */
 @media (min-width: 480px) {
   #app { max-width: 480px; }
-  .radio-display { height: 72px; }
-  .radio-display-text { font-size: 16px; }
+  .radio-display { height: 92px; min-height: 92px; }
+  .radio-display-text { font-size: 19px; }
 }
 @media (min-width: 768px) and (orientation: landscape) {
   /* Tablet/desktop landscape: 2-column grid */
-  .radio-display { height: 84px; }
-  .radio-display-text { font-size: 18px; }
+  .radio-display { height: 100px; min-height: 100px; }
+  .radio-display-text { font-size: 21px; }
   #app {
     max-width: 900px;
     display: grid !important;
@@ -988,8 +989,8 @@ body.siren-firing #radio-cube-vid {
   .btn-radio { font-size: 12px; letter-spacing: 2px; padding: 9px 18px; border-radius: 8px; }
   #radio-panel #radio-next .btn-sub { font-size: 9px; margin-top: 3px; opacity: .72; }
   #radio-panel #radio-next .hold-bar { height: 4px; }
-  .radio-display { height: 100px; border-width: 3px; border-radius: 6px; }
-  .radio-display-text { font-size: 22px; }
+  .radio-display { height: 112px; min-height: 112px; border-width: 3px; border-radius: 6px; }
+  .radio-display-text { font-size: 24px; }
   .bpm-badge { font-size: 12px; padding: 3px 10px; }
   .radio-panel { padding: 16px 20px; }
   .radio-controls { gap: 10px; }
@@ -998,8 +999,8 @@ body.siren-firing #radio-cube-vid {
   #app { max-width: 1360px; }
   .btn-radio { font-size: 13px; padding: 11px 22px; }
   #radio-panel #radio-next .btn-sub { font-size: 10px; }
-  .radio-display { height: 116px; }
-  .radio-display-text { font-size: 26px; }
+  .radio-display { height: 128px; min-height: 128px; }
+  .radio-display-text { font-size: 28px; }
   .knob { width: 76px; height: 76px; }
   .knob.small-knob { width: 58px; height: 58px; }
   .trigger-btn { width: 86px; height: 64px; }
@@ -1007,8 +1008,8 @@ body.siren-firing #radio-cube-vid {
 }
 @media (min-width: 1700px) {
   #app { max-width: 1600px; }
-  .radio-display { height: 132px; }
-  .radio-display-text { font-size: 30px; }
+  .radio-display { height: 144px; min-height: 144px; }
+  .radio-display-text { font-size: 32px; }
   .btn-radio { font-size: 14px; padding: 12px 26px; }
 }
 /* Small phones (very narrow) */
