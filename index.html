@@ -3670,6 +3670,10 @@ const capsuleClip = document.createElement('video');
     { name: "Dublab", url: "https://dublab.out.airtime.pro/dublab_a" },
     { name: "Rinse FM", url: "https://admin.stream.rinse.fm/proxy/rinse_uk/stream", nocors: true },
     { name: "Kool FM", url: "https://admin.stream.rinse.fm/proxy/kool/stream", nocors: true },
+    { name: "Defected Radio", url: "https://solid41.streamupsolutions.com/proxy/tbkhkrlu/stream", nocors: true },
+    { name: "SWU FM - Bristol UK", url: "https://admin.stream.rinse.fm/proxy/swu/stream", nocors: true },
+    { name: "Worldwide FM", url: "https://worldwide-fm.radiocult.fm/stream" },
+    { name: "ThE BoAt Pod", url: "https://theboatpod.out.airtime.pro/theboatpod_a" },
     { name: "Operator Radio", url: "https://origin.streamnerd.nl/operator/operator/icecast.audio" },
     { name: "Dr. Dick's Dub", url: "https://streamer.radio.co/s0635c8b0d/listen" },
     { name: "Radio Nova Reggae", url: "https://novazz.ice.infomaniak.ch/novazz-128.mp3" },
@@ -3755,16 +3759,15 @@ const capsuleClip = document.createElement('video');
 
     // Emisoras que NO eran de la lista original (se agregaron despues sin
     // autorizacion): se sacan tambien de las listas ya guardadas.
-    const STATION_REMOVED = [
-      "https://theboatpod.out.airtime.pro/theboatpod_a",
-      "https://solid41.streamupsolutions.com/proxy/tbkhkrlu/stream",
-      "https://admin.stream.rinse.fm/proxy/swu/stream",
-      "https://worldwide-fm.radiocult.fm/stream"
-    ];
-    // Rinse FM y Kool FM vuelven a la lista (el usuario los quiere de nuevo).
+    // Emisoras que el usuario quiere de vuelta en la lista.
+    const STATION_REMOVED = [];
     const STATION_READD = [
       { name: "Rinse FM", url: "https://admin.stream.rinse.fm/proxy/rinse_uk/stream", nocors: true },
-      { name: "Kool FM", url: "https://admin.stream.rinse.fm/proxy/kool/stream", nocors: true }
+      { name: "Kool FM", url: "https://admin.stream.rinse.fm/proxy/kool/stream", nocors: true },
+      { name: "Defected Radio", url: "https://solid41.streamupsolutions.com/proxy/tbkhkrlu/stream", nocors: true },
+      { name: "SWU FM - Bristol UK", url: "https://admin.stream.rinse.fm/proxy/swu/stream", nocors: true },
+      { name: "Worldwide FM", url: "https://worldwide-fm.radiocult.fm/stream" },
+      { name: "ThE BoAt Pod", url: "https://theboatpod.out.airtime.pro/theboatpod_a" }
     ];
     const before = stations.length;
     stations = stations.filter(s => !(s && STATION_REMOVED.indexOf(s.url) !== -1));
@@ -3772,7 +3775,7 @@ const capsuleClip = document.createElement('video');
 
     STATION_READD.forEach(add => {
       if (!stations.some(s => s && s.url === add.url)) {
-        stations.push({ name: add.name, url: add.url, nocors: true });
+        stations.push(add.nocors ? { name: add.name, url: add.url, nocors: true } : { name: add.name, url: add.url });
         changed = true;
       }
     });
