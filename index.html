@@ -3656,7 +3656,6 @@ const capsuleClip = document.createElement('video');
 
   // Stations defaults (verified working). User can override via SETTINGS panel.
   const DEFAULT_STATIONS = [
-    { name: "ThE BoAt Pod", url: "https://theboatpod.out.airtime.pro/theboatpod_a" },
     { name: "Dublab", url: "https://dublab.out.airtime.pro/dublab_a" },
     { name: "Operator Radio", url: "https://origin.streamnerd.nl/operator/operator/icecast.audio" },
     { name: "Worldwide FM", url: "https://worldwide-fm.radiocult.fm/stream" },
@@ -3678,7 +3677,9 @@ const capsuleClip = document.createElement('video');
     { name: "The Lot Radio", url: "https://livepeercdn.studio/hls/85c28sa2o8wppm58/index.m3u8" },
     { name: "RTFM Lounge", url: "https://streaming.brol.tech/rtfmlounge" },
     { name: "Brum Radio", url: "https://uk3.internet-radio.com/proxy/brumradio?mp=/stream" },
-    { name: "Majestic Jukebox", url: "https://uk3.internet-radio.com/proxy/majesticjukebox?mp=/stream" }
+    { name: "Majestic Jukebox", url: "https://uk3.internet-radio.com/proxy/majesticjukebox?mp=/stream" },
+    // Bot Pod Radio FM (ThE BoAt Pod) al final: esta fuera del aire por ahora.
+    { name: "ThE BoAt Pod", url: "https://theboatpod.out.airtime.pro/theboatpod_a" }
   ];
   const STATIONS_KEY = 'gmb_stations_v1';
   let stations;
@@ -3738,9 +3739,9 @@ const capsuleClip = document.createElement('video');
       }
     });
 
-    // Emisoras que deben quedar SIEMPRE de primeras (se crean o se mueven arriba).
+    // Primera emisora: Dublab (la que suena al entrar).
     const STATION_PREPEND = [
-      { name: "ThE BoAt Pod", url: "https://theboatpod.out.airtime.pro/theboatpod_a" }
+      { name: "Dublab", url: "https://dublab.out.airtime.pro/dublab_a" }
     ];
     STATION_PREPEND.forEach(add => {
       const idx = stations.findIndex(s => s && s.url === add.url);
@@ -3752,6 +3753,20 @@ const capsuleClip = document.createElement('video');
       } else if (stations[idx].name !== add.name) {
         // Ya está de primera pero con el nombre viejo: solo corrige el nombre.
         stations[idx] = { name: add.name, url: add.url };
+        changed = true;
+      }
+    });
+
+    // Bot Pod Radio FM (ThE BoAt Pod) debe quedar SIEMPRE al final de la lista.
+    const STATION_APPEND = [
+      { name: "ThE BoAt Pod", url: "https://theboatpod.out.airtime.pro/theboatpod_a" }
+    ];
+    STATION_APPEND.forEach(add => {
+      const idx = stations.findIndex(s => s && s.url === add.url);
+      if (idx === -1) { stations.push({ name: add.name, url: add.url }); changed = true; }
+      else if (idx !== stations.length - 1) {
+        stations.splice(idx, 1);
+        stations.push({ name: add.name, url: add.url });
         changed = true;
       }
     });
