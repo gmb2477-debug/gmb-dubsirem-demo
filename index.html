@@ -4128,15 +4128,24 @@ const capsuleClip = document.createElement('video');
       tapTimer = setTimeout(function () { tapTimer = null; nextRadio(); }, DBL_MS);
     }
 
-    // Táctil
+    // Táctil. OJO: en el teléfono, después del touchend el navegador dispara un
+    // 'click' sintético; si también lo contábamos, cada toque parecía doble
+    // toque y la emisora retrocedía en vez de avanzar. Por eso se ignora.
+    let lastTouchTs = 0;
     radioNext.addEventListener('touchstart', pressStart, { passive: true });
-    radioNext.addEventListener('touchend', function (e) { pressEnd(); tapRelease(e); });
+    radioNext.addEventListener('touchend', function (e) {
+      lastTouchTs = Date.now();
+      pressEnd(); tapRelease(e);
+    });
     radioNext.addEventListener('touchcancel', pressEnd);
     // Ratón / teclado
     radioNext.addEventListener('mousedown', pressStart);
     radioNext.addEventListener('mouseup', pressEnd);
     radioNext.addEventListener('mouseleave', pressEnd);
-    radioNext.addEventListener('click', function (e) { tapRelease(e); });
+    radioNext.addEventListener('click', function (e) {
+      if (Date.now() - lastTouchTs < 800) { return; }   // click sintético del toque: ignorar
+      tapRelease(e);
+    });
     // Atajos de escritorio extra: clic derecho y Shift+clic
     radioNext.addEventListener('contextmenu', function (e) { e.preventDefault(); goBack(); });
   })();
