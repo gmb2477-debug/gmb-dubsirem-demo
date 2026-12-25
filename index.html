@@ -1316,7 +1316,7 @@ body.siren-firing #radio-cube-vid {
   </div>
 
   <!-- Radio Panel -->
-<style id="promo-fax-css">
+<style id="radio-panel-css">
   #radio-panel{position:relative;z-index:30;}
     #radio-next{ position:relative; overflow:hidden; }
   #radio-next .btn-sub{
@@ -1357,22 +1357,7 @@ body.siren-firing #radio-cube-vid {
     0%,100%{ box-shadow:0 2px 4px rgba(0,0,0,.5), 0 0 0 0 rgba(255,60,60,0); background:linear-gradient(180deg,#444 0%,#222 100%); }
     50%{ box-shadow:0 2px 4px rgba(0,0,0,.5), 0 0 18px 5px rgba(255,60,60,.65); background:linear-gradient(180deg,#8a2020 0%,#5a1414 100%); }
   }
-  #promo-fax{position:absolute;left:26%;top:-6px;width:76%;max-width:400px;aspect-ratio:9/16;z-index:60;pointer-events:none;transform:translateY(-118%);visibility:hidden;transition:transform .95s cubic-bezier(.45,0,.2,1), visibility 0s linear .95s;filter:drop-shadow(0 14px 26px rgba(0,0,0,.55));}
-  #promo-fax.down{transform:translateY(2%);visibility:visible;transition:transform .95s cubic-bezier(.45,0,.2,1), visibility 0s;}
-#promo-fax.hold{animation:fax-pulse 1.6s ease-in-out infinite;} 
-@keyframes fax-pulse{0%,100%{scale:1;} 50%{scale:1.035;} } 
-  #promo-fax video{width:100%;height:100%;object-fit:cover;display:block;border-radius:6px;background:#111;}
-  /* ESCRITORIO: la promo sale dentro del modulo derecho (oscilador) para no tapar
-     la pantalla de la radio. En telefono se queda exactamente como estaba. */
-  /* El panel del oscilador va por encima de todos para que el anuncio (hijo suyo)
-     se vea delante de filtro, delay y conectividad. */
   #osc-panel{ position:relative; z-index:50; }
-  #osc-panel #promo-fax{ z-index:9999;
-    left:auto; right:10px; top:-6px; bottom:auto;
-    width:76%; max-width:400px; height:auto; aspect-ratio:9/16;
-    transform:translateY(-118%);
-  }
-  #osc-panel #promo-fax.down{ transform:translateY(2%); }
 </style>
   <div class="panel radio-panel" id="radio-panel">
     <div class="radio-header">
@@ -1391,71 +1376,15 @@ body.siren-firing #radio-cube-vid {
             var BUST_SRC = 'bust-360-alpha.webp';
             var CUBE_MS = 39200;   // ciclo ping-pong del cubo: 392 frames × 100 ms
             var BUST_MS = 15000;   // duración de una vuelta del busto
-            // El #promo-fax vive mas abajo en el DOM: esperar a que exista.
-            // La HOJA DE FAX funciona en todos los navegadores (es MP4 normal);
-            // solo la alternancia cubo/busto queda limitada a Chrome/Android.
+            // Sin promo/anuncio recurrente (se quito la publicacion de la fiesta que ya paso).
             document.addEventListener('DOMContentLoaded', function () {
-              var phase = 'cube', phaseCount = 0, cycleTimer = null, playingPromo = false;
-              var fax = document.getElementById('promo-fax');
-              var promoVid = document.getElementById('promo-vid');
-              var HOLD_MS = 9000;   // la hoja se queda palpitando ~9 s para que la gente lea el flyer            // tras terminar el video, la hoja queda 3 s mas
-              // === NO MOLESTAR: la promo solo sale cuando nadie toca la radio ===
-              var IDLE_MS = 20000;           // minimo de inactividad para que salga
+              var phase = 'cube', phaseCount = 0, cycleTimer = null;
+              // Ya no hay anuncio/promo recurrente: la radio solo alterna cubo y busto.
+              function markInteraction() { lastInteraction = Date.now(); }
               var lastInteraction = Date.now();
-              function markInteraction() {
-                lastInteraction = Date.now();
-                // Si el flyer esta en pantalla y el usuario empieza a manipular, se va ya
-                if (playingPromo) hidePromo();
-              }
-              document.addEventListener('pointerdown', markInteraction, { passive: true });
-              document.addEventListener('touchstart', markInteraction, { passive: true });
-              document.addEventListener('keydown', markInteraction);
-              document.addEventListener('wheel', markInteraction, { passive: true });
-              // Alternancia de promos: primero la GALAXIA (la nueva), luego el flyer (el anterior), y se alterne
-              var PROMO_FILES = ['dub-radio-galaxia.mp4'];   // solo la galaxia (el flyer viejo se retiro)
-              var promoIdx = 0;
-              function showPromo() {
-                if (playingPromo) return false;
-                // Si hubo interaccion reciente (sirena, perillas, botones), no molestar
-                if (Date.now() - lastInteraction < IDLE_MS) return false;
-                playingPromo = true;
-                var want = PROMO_FILES[promoIdx % PROMO_FILES.length];
-                if (promoVid.src.indexOf(want) === -1) {
-                  promoVid.src = want;
-                  promoVid.load();
-                }
-                promoIdx++;
-                promoVid.currentTime = 0;
-                fax.classList.add('down');
-                promoVid.play().catch(function(){});
-                return true;
-              }
-              function hidePromo() {
-                fax.classList.remove('hold');   // se quita la palpitación
-                fax.classList.remove('down');   // la hoja sube y se va
-                setTimeout(function () {
-                  playingPromo = false;
-                  playPhase('cube');            // y el ciclo sigue: cubo -> busto -> ...
-                }, 1000);
-              }
-              promoVid.addEventListener('ended', function () {
-                fax.classList.add('hold');   // palpitando: respiración suave
-                setTimeout(hidePromo, HOLD_MS);
-              });
-              // Salvavidas: si 'ended' nunca dispara (buffering), la hoja se va igual
-              promoVid.addEventListener('play', function () {
-                clearTimeout(showPromo._safety);
-                var maxMs = ((promoVid.duration || 11) + HOLD_MS / 1000 + 2.5) * 1000;
-                showPromo._safety = setTimeout(hidePromo, maxMs);
-              });
-              promoVid.addEventListener('error', function () {
-                if (playingPromo) hidePromo();
-              });
-              window.__showPromoFax = showPromo;
-              window.__hidePromoFax = hidePromo;
               window.__markRadioActivity = markInteraction;
               window.__cubePhase = function () { return { phase: phase, n: phaseCount }; };
-              // === Alternancia: cubo x2 -> busto 360 x2 -> promo (si nadie toca nada) ===
+              // === Alternancia: cubo (39 s) -> busto 360 x2 -> cubo ... (sin anuncios) ===
               function playPhase(p) {
                 phase = p; phaseCount = 0;
                 v.src = (p === 'bust') ? BUST_SRC : CUBE_SRC;
@@ -1466,15 +1395,13 @@ body.siren-firing #radio-cube-vid {
                 cycleTimer = setTimeout(nextPhase, ms);
               }
               function nextPhase() {
-                if (playingPromo) return;          // el fax manda mientras esta fuera
                 phaseCount++;
                 if (phase === 'cube') {
                   if (phaseCount >= 1) playPhase('bust');   // un ciclo ping-pong (39 s) y va al busto
                   else schedule(CUBE_MS);
                 } else {
-                  if (phaseCount >= 2) {
-                    if (!showPromo()) playPhase('cube');  // usuario activo: sigue el cubo
-                  } else schedule(BUST_MS);
+                  if (phaseCount >= 2) playPhase('cube');  // dos vueltas del busto y vuelve el cubo
+                  else schedule(BUST_MS);
                 }
               }
               playPhase('cube');
@@ -1490,7 +1417,6 @@ body.siren-firing #radio-cube-vid {
         <button class="btn-radio" id="radio-dly-btn" aria-pressed="false" title="Activar/desactivar el efecto Delay sobre la radio">DELAY</button>
       </div>
       <div class="radio-screen-col">
-        <div id="promo-fax"><video id="promo-vid" src="dub-radio-galaxia.mp4" muted playsinline preload="auto"></video></div>
         <div class="radio-display">
           <div class="radio-display-text stopped" id="radio-display-text">APAGADA</div>
         </div>
@@ -2440,7 +2366,6 @@ BeatDetektor.modules.vis.VU.prototype.getLevel = function(x)
   function revealApp() {
     splash.style.display = 'none';
     app.classList.remove('hidden');
-    if (window.__showPromoFax) { setTimeout(window.__showPromoFax, 1500); }
     // Esquinita de instalación: aparece al abrir la app y se va sola
     if (typeof maybeShowInstallChip === 'function') { setTimeout(maybeShowInstallChip, 2500); }
     const nb = document.getElementById('radio-next'); if (nb) nb.classList.add('pulse');
@@ -5104,24 +5029,5 @@ const capsuleClip = document.createElement('video');
     <feDisplacementMap in="SourceGraphic" in2="n" scale="17" xChannelSelector="R" yChannelSelector="G"/>
   </filter>
 </svg>
-<script>
-// La hoja de promo vive en la columna de la pantalla (telefono). En escritorio
-// (layout de 2 columnas) se mueve al panel del oscilador para no taparla.
-(function () {
-  var fax = document.getElementById('promo-fax');
-  if (!fax) return;
-  var home = fax.parentNode, homeBefore = fax.nextSibling;
-  var osc = document.getElementById('osc-panel');
-  if (!osc) return;
-  var mq = window.matchMedia('(min-width: 768px) and (orientation: landscape)');
-  function place() {
-    if (mq.matches) { if (fax.parentNode !== osc) osc.appendChild(fax); }
-    else { if (fax.parentNode !== home) home.insertBefore(fax, homeBefore); }
-  }
-  place();
-  if (mq.addEventListener) mq.addEventListener('change', place); else mq.addListener(place);
-  window.addEventListener('resize', place);
-})();
-</script>
 </body>
 </html>
